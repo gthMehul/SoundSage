@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+*.env
+
+# Python Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# IDE / Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Junk
+.DS_Store
+Thumbs.db
+
+# User Audio Files in Demo Mode (keep folder structure and README)
+demo_audio/*
+!demo_audio/README.md
+!demo_audio/.gitkeep

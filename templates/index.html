@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO -->
+  <title>SoundSage — AI Music Recommendations by Audio Fingerprint</title>
+  <meta name="description" content="SoundSage uses Mel Spectrogram analysis and MFCC feature extraction to find musically similar tracks — no metadata guesswork, pure audio science.">
+  <meta name="theme-color" content="#080b14">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SoundSage — Content-Based Music Discovery">
+  <meta property="og:description" content="Find similar songs by audio fingerprint using Mel-Frequency Cepstral Coefficients and Cosine Similarity.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon (emoji fallback) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ── Animated Background Orbs ─────────────────────────────────────────── -->
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="app-wrapper">
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="/" class="nav-logo" aria-label="SoundSage Home">
+      <div class="nav-logo-icon" aria-hidden="true">🎵</div>
+      <span class="nav-logo-text">SoundSage</span>
+    </a>
+    <span class="nav-badge">AI-Powered</span>
+  </nav>
+
+  {% if demo_mode %}
+  <!-- ── Demo Mode Banner ───────────────────────────────────────────────── -->
+  <div class="demo-banner" role="alert" aria-label="Demo mode active">
+    <span class="demo-icon">🎭</span>
+    <div class="demo-text">
+      <strong>Demo Mode</strong> &mdash; Running with 20 built-in tracks. No Spotify API key needed.
+      To unlock full Spotify search, add credentials to your <code>.env</code> file.
+    </div>
+    <span class="demo-track-count">20 tracks</span>
+  </div>
+  {% endif %}
+
+  <!-- ── Hero & Search ──────────────────────────────────────────────────── -->
+  <header class="hero" role="banner">
+    <div class="hero-eyebrow" aria-label="Feature badge">
+      <span>🔬</span> Spectrogram Analysis Engine
+    </div>
+
+    <h1 class="hero-title">
+      Discover Music Through<br>
+      <span class="highlight">Audio Intelligence</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      SoundSage analyzes raw audio waveforms — not metadata — using
+      Mel Spectrograms and MFCC feature vectors to find tracks that
+      genuinely <em>sound</em> similar to what you love.
+    </p>
+
+    <!-- Feature Pills -->
+    <div class="feature-pills" role="list" aria-label="Feature highlights">
+      <div class="feature-pill" role="listitem"><span>📊</span> Mel Spectrogram</div>
+      <div class="feature-pill" role="listitem"><span>🎼</span> 13 MFCCs</div>
+      <div class="feature-pill" role="listitem"><span>📐</span> Cosine Similarity</div>
+      <div class="feature-pill" role="listitem"><span>🟢</span> Spotify API</div>
+      <div class="feature-pill" role="listitem"><span>⚡</span> Real-time Analysis</div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container" role="search">
+      <div class="search-wrapper">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <label for="search-input" class="sr-only">Search for a song or artist</label>
+        <input
+          type="search"
+          id="search-input"
+          name="search"
+          placeholder="Search songs, artists, albums…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search for a song or artist"
+          aria-controls="tracks-grid"
+          maxlength="200"
+        >
+        <button
+          id="search-btn"
+          class="search-btn"
+          aria-label="Search tracks"
+          type="button"
+        >
+          <div class="btn-spinner" aria-hidden="true"></div>
+          <span class="btn-text">Search</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ────────────────────────────────────────────────────── -->
+  <main class="main-content" id="main-content" role="main">
+
+    <!-- ── Processing Banner ────────────────────────────────────────────── -->
+    <div
+      id="processing-banner"
+      class="processing-banner"
+      role="status"
+      aria-live="polite"
+      aria-label="Processing status"
+    >
+      <div class="processing-spinner" aria-hidden="true"></div>
+      <span id="processing-text">Analyzing audio features…</span>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════════════════╗ -->
+    <!-- ║  SEARCH RESULTS                                                   ║ -->
+    <!-- ╚══════════════════════════════════════════════════════════════════╝ -->
+    <section
+      id="search-results-section"
+      aria-labelledby="results-heading"
+      hidden
+    >
+      <div class="section-header">
+        <span class="section-label">Results</span>
+        <h2 class="section-title" id="results-heading">Search Results</h2>
+        <span class="section-count" id="track-count" aria-live="polite"></span>
+      </div>
+
+      <div
+        id="tracks-grid"
+        class="tracks-grid"
+        role="list"
+        aria-label="Track search results"
+      >
+        <!-- Populated by script.js -->
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════════════════════╗ -->
+    <!-- ║  SELECTED / ACTIVE TRACK                                         ║ -->
+    <!-- ╚══════════════════════════════════════════════════════════════════╝ -->
+    <section
+      id="active-track-section"
+      aria-labelledby="active-heading"
+      hidden
+    >
+      <div class="section-header">
+        <span class="section-label">Selected</span>
+        <h2 class="section-title" id="active-heading">Now Analyzing</h2>
+      </div>
+
+      <div class="active-track-panel" aria-label="Selected track details">
+        <div class="active-art-wrap" id="active-album-art">
+          <div class="active-art-placeholder">🎵</div>
+        </div>
+
+        <div class="active-info">
+          <span class="active-label">🎶 Selected Track</span>
+          <div class="active-name" id="active-track-name">—</div>
+          <div class="active-artist" id="active-artist-name">—</div>
+
+          <div class="active-meta" role="list" aria-label="Track metadata">
+            <div class="meta-chip" role="listitem">
+              <span class="chip-icon">💿</span>
+              <span id="active-album">—</span>
+            </div>
+            <div class="meta-chip" role="listitem">
+              <span class="chip-icon">📈</span>
+              <span id="active-popularity">—</span>
+            </div>
+            <div class="meta-chip" role="listitem">
+              <span class="chip-icon">🎧</span>
+              <span id="active-preview-status">—</span>
+            </div>
+          </div>
+
+          <button
+            id="analyze-btn"
+            class="btn-analyze"
+            type="button"
+            aria-label="Analyze audio and find similar tracks"
+          >
+            <span>🔬</span> Find Similar Tracks
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════════════════════╗ -->
+    <!-- ║  MEL SPECTROGRAM VISUALIZATION                                    ║ -->
+    <!-- ╚══════════════════════════════════════════════════════════════════╝ -->
+    <section
+      id="spectrogram-section"
+      aria-labelledby="spec-heading"
+      hidden
+    >
+      <div class="spectrogram-card">
+        <div class="spectrogram-header">
+          <div class="section-label">Analysis</div>
+          <h2 class="section-title" id="spec-heading">📊 Mel Spectrogram</h2>
+
+          <div class="spec-stats" role="list" aria-label="Spectrogram parameters">
+            <div class="spec-stat" role="listitem">
+              <span class="spec-stat-value" id="spec-sample-rate">22 kHz</span>
+              <span class="spec-stat-label">Sample Rate</span>
+            </div>
+            <div class="spec-stat" role="listitem">
+              <span class="spec-stat-value" id="spec-n-mels">128</span>
+              <span class="spec-stat-label">Mel Bands</span>
+            </div>
+          </div>
+        </div>
+
+        <canvas
+          id="spectrogram-canvas"
+          role="img"
+          aria-label="Mel spectrogram heatmap visualization of the selected track"
+        ></canvas>
+
+        <div class="spec-legend" aria-label="Spectrogram color scale legend">
+          <span>Low dB</span>
+          <div class="spec-legend-bar" aria-hidden="true"></div>
+          <span>High dB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ╔══════════════════════════════════════════════════════════════════╗ -->
+    <!-- ║  RECOMMENDATIONS                                                  ║ -->
+    <!-- ╚══════════════════════════════════════════════════════════════════╝ -->
+    <section
+      id="recommendations-section"
+      aria-labelledby="rec-heading"
+      hidden
+    >
+      <div class="section-header">
+        <span class="section-label">Matches</span>
+        <h2 class="section-title" id="rec-heading">🎯 Recommended Tracks</h2>
+        <span class="section-count" id="rec-count" aria-live="polite"></span>
+      </div>
+
+      <div
+        id="rec-list"
+        class="rec-list"
+        role="list"
+        aria-label="Recommended tracks ranked by audio similarity"
+        aria-live="polite"
+      >
+        <!-- Populated by script.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+  <footer role="contentinfo">
+    <p>
+      Built with 🎵 Librosa · 🤖 Scikit-Learn · 🐍 Flask · 🟢 Spotify API
+      &nbsp;·&nbsp;
+      <a href="https://developer.spotify.com" target="_blank" rel="noopener noreferrer">Spotify for Developers</a>
+    </p>
+  </footer>
+
+</div><!-- /.app-wrapper -->
+
+<!-- ── Toast Container ──────────────────────────────────────────────────── -->
+<div id="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+<!-- ── Screen-reader only utility ──────────────────────────────────────── -->
+<style>
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+  }
+</style>
+
+<!-- ── Scripts ─────────────────────────────────────────────────────────── -->
+<script src="/static/script.js" defer></script>
+
+</body>
+</html>
