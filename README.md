@@ -2,6 +2,12 @@
 
 > **Content-based music recommendation engine** powered by Mel Spectrogram analysis, MFCC feature extraction, and Cosine Similarity — connecting you to music that genuinely *sounds* similar, not just shares genres.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-SoundSage-7c3aed?style=for-the-badge&logo=render&logoColor=white)](https://soundsage.onrender.com)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Flask](https://img.shields.io/badge/Framework-Flask-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+
+> 🚀 **[Try SoundSage Live Demo](https://soundsage.onrender.com)** — Explore Mel Spectrogram analysis & audio-similarity recommendations live in your browser!
+
 ---
 
 ## ✨ Key Features
